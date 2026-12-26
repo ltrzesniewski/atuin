@@ -86,6 +86,14 @@ impl Backend for Subproc {
             .stdout(Stdio::null())
             .stderr(Stdio::null());
 
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            use windows_sys::Win32::System::Threading::DETACHED_PROCESS;
+            service.creation_flags(DETACHED_PROCESS);
+            service.inherit_handles(false);
+        }
+
         // Prevent the daemon from inheriting open file descriptors. Bash 5.3 saves stdout to fd 254
         // while expanding `${ ...; }` in PS0, which is exactly when our shell hook runs and
         // autostarts the daemon. This causes pty-proxy to wait on this open fd forever and prevent
